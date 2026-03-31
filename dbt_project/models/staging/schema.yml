@@ -1,0 +1,113 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: "Cleaned and staged payment transactions"
+    columns:
+      - name: transaction_id
+        description: "Unique transaction ID"
+        tests:
+          - not_null
+          - unique
+
+      - name: amount
+        description: "Transaction amount"
+        tests:
+          - not_null
+          - positive_amount
+
+      - name: currency
+        description: "ISO currency code"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['USD', 'EUR', 'GBP', 'INR', 'AED', 'SGD',
+                       'JPY', 'CAD', 'AUD', 'CHF']
+
+      - name: auth_result
+        description: "Authorization result"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['APPROVED', 'DECLINED']
+
+      - name: merchant_id
+        description: "Merchant identifier"
+        tests:
+          - not_null
+
+      - name: card_id
+        description: "Foreign key to dim_card"
+        tests:
+          - not_null
+          - relationships:
+              to: source('payments_gold', 'dim_card')
+              field: card_id
+
+      - name: date_id
+        description: "Foreign key to dim_date"
+        tests:
+          - not_null
+          - relationships:
+              to: source('payments_gold', 'dim_date')
+              field: date_id
+
+  - name: stg_settlements
+    description: "Daily settlement aggregations"
+    columns:
+      - name: settlement_id
+        tests:
+          - not_null
+          - unique
+
+      - name: total_amount
+        tests:
+          - not_null
+          - positive_amount
+
+      - name: currency
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['USD', 'EUR', 'GBP', 'INR', 'AED', 'SGD',
+                       'JPY', 'CAD', 'AUD', 'CHF']
+
+      - name: merchant_id
+        tests:
+          - not_null
+
+      - name: transaction_count
+        tests:
+          - not_null
+
+  - name: stg_fraud_signals
+    description: "Fraud flagged transactions"
+    columns:
+      - name: fraud_signal_id
+        tests:
+          - not_null
+          - unique
+
+      - name: transaction_id
+        tests:
+          - not_null
+
+      - name: rejection_reason
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['HIGH_AMOUNT', 'BLACKLISTED_MERCHANT',
+                       'INVALID_CURRENCY', 'SCHEMA_VALIDATION_FAILED']
+
+      - name: amount
+        tests:
+          - not_null
+          - positive_amount
+
+  - name: stg_dim_merchant
+    description: "Merchant dimension"
+    columns:
+      - name: merchant_id
+        tests:
+          - not_null
+          - unique

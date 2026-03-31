@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: payments_gold
+    database: payments_dw
+    schema: public
+    description: "Gold layer tables loaded by Spark silver_to_gold job"
+
+    tables:
+      - name: fact_transactions
+        description: "One row per payment transaction"
+        columns:
+          - name: transaction_id
+            description: "Unique transaction identifier"
+          - name: amount
+            description: "Transaction amount in original currency"
+          - name: currency
+            description: "ISO 4217 currency code"
+          - name: auth_result
+            description: "APPROVED or DECLINED"
+
+      - name: fact_settlement_daily
+        description: "Daily aggregated settlement per merchant and currency"
+
+      - name: fact_fraud_signals
+        description: "Transactions flagged by fraud detection rules"
+
+      - name: dim_date
+        description: "Date dimension table"
+
+      - name: dim_card
+        description: "Unique card hashes dimension"
+
+      - name: dim_merchant
+        description: "Unique merchants dimension"
